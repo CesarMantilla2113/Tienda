@@ -1,0 +1,979 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#b8975a;--gold-light:#d4b483;--gold-dark:#8a6e3e;--black:#0d0d0d;--off-black:#1a1a1a;--dark:#111;--cream:#f7f3ee;--cream-dark:#ede7de;--text:#1a1a1a;--text-muted:#6b6459;--border:rgba(184,151,90,0.25)}
+body{font-family:'Jost',sans-serif;background:var(--black);color:var(--cream);min-height:100vh;overflow-x:hidden}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(13,13,13,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;letter-spacing:0.15em;color:var(--gold)}
+.logo span{color:var(--cream);font-style:italic}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{color:var(--cream-dark);text-decoration:none;font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:400;transition:color 0.2s;cursor:pointer}
+.nav-links a:hover,.nav-links a.active{color:var(--gold)}
+.cart-btn{position:relative;background:none;border:1px solid var(--border);padding:0.5rem 1rem;color:var(--cream);cursor:pointer;font-family:'Jost',sans-serif;font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;transition:all 0.2s;display:flex;align-items:center;gap:8px}
+.cart-btn:hover{border-color:var(--gold);color:var(--gold)}
+.cart-btn.cart-pulse{animation:cartPulse 0.8s ease-in-out 2;border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 3px rgba(184,151,90,0.18),0 0 22px rgba(184,151,90,0.55)}
+@keyframes cartPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08);box-shadow:0 0 0 5px rgba(184,151,90,0.08),0 0 28px rgba(184,151,90,0.75)}}
+.cart-count{background:var(--gold);color:var(--black);font-size:0.65rem;font-weight:500;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;display:none}
+.cart-count.show{display:flex}
+.page{display:none;padding-top:64px;min-height:100vh}
+.page.active{display:block}
+
+
+@media (max-width: 768px) {
+  nav {
+    flex-wrap: wrap;
+    padding: 0 1rem;
+    row-gap: 0.75rem;
+    justify-content: center;
+  }
+
+  .nav-links {
+    flex: 1 1 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .nav-links li {
+    flex: 0 1 auto;
+  }
+
+  .cart-btn {
+    flex: 0 1 auto;
+    padding: 0.45rem 0.8rem;
+    font-size: 0.7rem;
+  }
+}
+
+/* HERO */
+.hero{min-height:62vh;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at center top,#1c1408 0%,#0d0d0d 60%)}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23b8975a' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.hero-inner{position:relative;z-index:1;max-width:700px;padding:2rem}
+.hero-eyebrow{font-size:0.7rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;font-weight:400}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,7vw,5rem);font-weight:300;line-height:1.05;margin-bottom:1.5rem;color:var(--cream)}
+.hero h1 em{font-style:italic;color:var(--gold-light)}
+.hero-sub{font-size:0.9rem;color:rgba(247,243,238,0.55);letter-spacing:0.08em;margin-bottom:2.5rem;line-height:1.8;font-weight:300}
+.btn-primary{display:inline-block;background:transparent;border:1px solid var(--gold);color:var(--gold);padding:0.85rem 2.5rem;text-decoration:none;font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:all 0.3s;font-family:'Jost',sans-serif}
+.btn-primary:hover{background:var(--gold);color:var(--black)}
+.divider{width:40px;height:1px;background:var(--gold);margin:0 auto 2rem}
+.brands-section{padding:5rem 2rem;text-align:center;border-top:1px solid var(--border)}
+.section-label{font-size:0.65rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.brands-grid{display:flex;justify-content:center;flex-wrap:wrap;gap:1rem;max-width:800px;margin:0 auto}
+.brand-tag{border:1px solid var(--border);padding:0.5rem 1.25rem;font-size:0.72rem;letter-spacing:0.15em;color:var(--text-muted);text-transform:uppercase}
+.presentation-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem;max-width:1100px;margin:2rem auto 0}
+.presentation-card{background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:1rem;overflow:hidden;transition:transform 0.2s,border-color 0.2s}
+.presentation-card:hover{transform:translateY(-3px);border-color:var(--gold)}
+.presentation-image{aspect-ratio:4/5;background:linear-gradient(135deg,#1a1510,#0f0d0a);border:1px solid rgba(184,151,90,0.2);overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:0.9rem;color:rgba(247,243,238,0.35);font-size:0.75rem;letter-spacing:0.16em;text-transform:uppercase}
+.presentation-image img{width:100%;height:100%;object-fit:cover;display:block}
+.presentation-card p{font-size:0.8rem;color:rgba(247,243,238,0.55);line-height:1.5}
+.featured-section{padding:5rem 2rem;max-width:1100px;margin:0 auto}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;margin-top:3rem}
+@media (max-width:900px){.presentation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){.presentation-grid{grid-template-columns:1fr}}
+
+/* CARD IMAGE — clave de esta versión */
+.card-img{height:220px;position:relative;overflow:hidden;background:#0f0d0a;display:flex;align-items:center;justify-content:center}
+.card-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.4s;display:block}
+.product-card:hover .card-img img{transform:scale(1.04)}
+
+.sold-out {
+  position: absolute;
+  inset: 0;
+  background: rgba(13, 13, 13, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  color: var(--cream);
+  text-transform: uppercase;
+  z-index: 3;
+}
+
+/* Placeholder cuando no hay imagen */
+.img-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1510,#0f0d0a);gap:10px}
+.placeholder-bottle{position:relative;width:48px;height:90px}
+.pb-body{width:32px;height:55px;background:linear-gradient(135deg,rgba(184,151,90,0.28),rgba(184,151,90,0.07));border:1px solid rgba(184,151,90,0.38);border-radius:3px 3px 7px 7px;position:absolute;bottom:0;left:8px}
+.pb-neck{width:14px;height:18px;background:rgba(184,151,90,0.18);border:1px solid rgba(184,151,90,0.28);border-radius:2px;position:absolute;bottom:55px;left:17px}
+.pb-cap{width:18px;height:9px;background:rgba(184,151,90,0.45);border-radius:2px 2px 0 0;position:absolute;bottom:73px;left:15px}
+.placeholder-label{font-size:0.6rem;letter-spacing:0.18em;color:rgba(184,151,90,0.4);text-transform:uppercase}
+
+.card-badge{position:absolute;top:12px;left:12px;z-index:2;background:rgba(13,13,13,0.75);border:1px solid var(--border);padding:3px 8px;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold)}
+.card-badge.oferta{background:rgba(184,151,90,0.2);color:var(--gold-light)}
+.product-card{background:var(--off-black);border:1px solid var(--border);overflow:hidden;transition:transform 0.3s,border-color 0.3s;cursor:pointer}
+.product-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.card-body{padding:1.25rem}
+.card-brand{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.card-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:400;margin-bottom:6px;color:var(--cream)}
+.card-desc{font-size:0.75rem;color:rgba(247,243,238,0.4);line-height:1.6;margin-bottom:1rem}
+.card-footer{display:flex;align-items:center;justify-content:space-between}
+.add-btn{background:none;border:1px solid var(--border);color:var(--cream);padding:0.4rem 0.9rem;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;font-family:'Jost',sans-serif;transition:all 0.2s}
+.add-btn:hover{background:var(--gold);border-color:var(--gold);color:var(--black)}
+.add-btn.added{background:rgba(184,151,90,0.2);border-color:var(--gold);color:var(--gold)}
+.page-header{padding:4rem 2rem 2rem;text-align:center;border-bottom:1px solid var(--border);margin-bottom:3rem}
+.page-header h2{font-family:'Cormorant Garamond',serif;font-size:3rem;font-weight:300;color:var(--cream);margin-bottom:0.5rem}
+.page-header p{font-size:0.8rem;color:rgba(247,243,238,0.4);letter-spacing:0.1em}
+.filter-bar{display:flex;gap:0.75rem;padding:0 2rem;flex-wrap:wrap;margin-bottom:2.5rem;max-width:1100px;margin-left:auto;margin-right:auto}
+.filter-btn{background:none;border:1px solid var(--border);color:rgba(247,243,238,0.5);padding:0.4rem 1rem;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;font-family:'Jost',sans-serif;transition:all 0.2s}
+.filter-btn:hover,.filter-btn.active{border-color:var(--gold);color:var(--gold)}
+.view-toggle{display:flex;gap:0.5rem;margin-left:auto}
+.view-btn{background:none;border:1px solid var(--border);color:rgba(247,243,238,0.5);padding:0.4rem 0.9rem;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;font-family:'Jost',sans-serif;transition:all 0.2s}
+.view-btn:hover,.view-btn.active{border-color:var(--gold);color:var(--gold)}
+.catalog-grid{padding:0 2rem 4rem;max-width:1100px;margin:0 auto}
+.catalog-grid.grid-view{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.5rem}
+.catalog-grid.list-view{display:flex;flex-direction:column;gap:1rem}
+.catalog-grid.list-view .product-card{display:grid;grid-template-columns:220px 1fr;align-items:center}
+.catalog-grid.list-view .card-img{height:180px;width:100%}
+.catalog-grid.list-view .card-body{padding:1.5rem}
+.catalog-grid.list-view .card-footer{justify-content:flex-start;gap:1rem}
+.filter-toggle-btn{background:none;border:1px solid var(--border);color:var(--cream);padding:0.45rem 1rem;font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;font-family:'Jost',sans-serif;transition:all 0.2s}
+.filter-toggle-btn:hover{border-color:var(--gold);color:var(--gold)}
+.filter-sidebar{position:fixed;top:0;left:0;bottom:0;width:320px;max-width:90vw;background:var(--black);border-right:1px solid var(--border);padding:2rem 1.5rem;transform:translateX(-100%);transition:transform 0.3s ease;z-index:150;overflow-y:auto}
+.filter-sidebar.open{transform:translateX(0)}
+.filter-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.55);opacity:0;visibility:hidden;transition:opacity 0.3s ease,visibility 0.3s ease;z-index:140}
+.filter-backdrop.show{opacity:1;visibility:visible}
+.filter-sidebar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.filter-sidebar-header h3{font-size:1rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);margin:0}
+.close-filter{background:none;border:none;color:var(--cream);font-size:1.5rem;cursor:pointer}
+.filter-section{margin-bottom:1.5rem}
+.filter-section h4{font-size:0.8rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem}
+.filter-section .filter-option{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);background:none;color:var(--cream);padding:0.5rem 0.85rem;margin:0 0.5rem 0.5rem 0;cursor:pointer;font-size:0.75rem;letter-spacing:0.1em;transition:all 0.2s}
+.filter-section .filter-option.active{border-color:var(--gold);color:var(--gold)}
+.filter-section input[type='text'],
+.filter-section input[type='number']{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--border);color:var(--cream);padding:0.75rem 0.85rem;border-radius:4px;font-size:0.85rem}
+.price-row{display:flex;gap:0.75rem}
+.price-row input{flex:1}
+.filter-actions{display:flex;gap:0.75rem;margin-top:1rem;flex-wrap:wrap}
+.clear-filters-btn{flex:1 1 auto;background:transparent;border:1px solid var(--border);color:var(--cream);padding:0.9rem 1rem;font-family:'Jost',sans-serif;font-size:0.8rem;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;transition:all 0.2s}
+.clear-filters-btn:hover{border-color:var(--gold);color:var(--gold)}
+.apply-filters-btn{flex:1 1 auto;background:var(--gold);border:none;color:var(--black);padding:0.9rem 1rem;font-family:'Jost',sans-serif;font-size:0.8rem;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;transition:background 0.2s}
+.apply-filters-btn:hover{background:var(--gold-light)}
+.no-results{padding:3rem 2rem;text-align:center;color:rgba(247,243,238,0.55);font-size:0.95rem}
+@media (max-width: 900px) {
+  .filter-bar{justify-content:space-between;flex-wrap:wrap;gap:0.75rem}
+  .filter-toggle-btn{flex:1 1 100%;max-width:180px}
+}
+@media (max-width: 600px) {
+  .filter-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.6rem;padding:0 1rem}
+  .filter-btn{width:100%;min-height:42px;padding:0.4rem 0.5rem}
+  .view-toggle{grid-column:1/-1;width:100%;margin-left:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.6rem}
+  .view-btn{width:100%;min-height:42px;padding:0.4rem 0.5rem}
+}
+.offer-banner{margin:2rem auto;background:linear-gradient(135deg,#1c1408,#0f0d08);border:1px solid var(--border);padding:2.5rem;text-align:center;max-width:1060px}
+.offer-banner h3{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--gold);margin-bottom:0.5rem}
+.offer-banner p{font-size:0.8rem;color:rgba(247,243,238,0.5);letter-spacing:0.1em}
+.cart-page{max-width:900px;margin:0 auto;padding:2rem 2rem 4rem}
+.cart-empty{text-align:center;padding:5rem 2rem;color:rgba(247,243,238,0.3)}
+.cart-empty .empty-icon{font-family:'Cormorant Garamond',serif;font-size:4rem;font-weight:300;color:var(--border);margin-bottom:1rem}
+.cart-empty p{font-size:0.85rem;letter-spacing:0.1em;margin-bottom:2rem}
+.cart-items{margin-top:2rem}
+.cart-item{display:flex;align-items:center;gap:1.5rem;padding:1.25rem 0;border-bottom:1px solid var(--border)}
+.ci-img{width:64px;height:80px;background:linear-gradient(135deg,#1a1510,#0f0d0a);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.ci-img img{width:100%;height:100%;object-fit:cover}
+.ci-img-placeholder{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.ci-mini-bottle{width:24px;height:42px;position:relative}
+.ci-mini-bottle .b{width:16px;height:28px;background:rgba(184,151,90,0.25);border:1px solid rgba(184,151,90,0.35);border-radius:2px 2px 4px 4px;position:absolute;bottom:0;left:4px}
+.ci-mini-bottle .n{width:8px;height:9px;background:rgba(184,151,90,0.2);border:1px solid rgba(184,151,90,0.25);position:absolute;bottom:28px;left:8px}
+.ci-mini-bottle .c{width:10px;height:5px;background:rgba(184,151,90,0.45);border-radius:1px 1px 0 0;position:absolute;bottom:37px;left:7px}
+.ci-info{flex:1}
+.ci-brand{font-size:0.6rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.ci-name{font-family:'Cormorant Garamond',serif;font-size:1.1rem;margin-bottom:4px;color:var(--cream)}
+.ci-ml{font-size:0.7rem;color:rgba(247,243,238,0.35);letter-spacing:0.08em}
+.ci-qty{display:flex;align-items:center;gap:12px}
+.qty-btn{background:none;border:1px solid var(--border);color:var(--cream);width:28px;height:28px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:border-color 0.2s}
+.qty-btn:hover{border-color:var(--gold);color:var(--gold)}
+.qty-num{font-size:0.85rem;min-width:20px;text-align:center}
+.ci-remove{background:none;border:none;color:rgba(247,243,238,0.25);cursor:pointer;font-size:1.1rem;padding:4px;transition:color 0.2s}
+.ci-remove:hover{color:rgba(220,80,80,0.7)}
+.cart-summary{background:var(--off-black);border:1px solid var(--border);padding:1.75rem;margin-top:2rem}
+.summary-row{display:flex;justify-content:space-between;font-size:0.8rem;color:rgba(247,243,238,0.5);padding:0.5rem 0;letter-spacing:0.05em}
+.summary-row.total{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:300;color:var(--cream);border-top:1px solid var(--border);margin-top:0.5rem;padding-top:1rem}
+.checkout-btn{width:100%;background:var(--gold);border:none;color:var(--black);padding:1rem;font-family:'Jost',sans-serif;font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;margin-top:1.25rem;transition:background 0.2s;font-weight:500}
+.checkout-btn:hover{background:var(--gold-light)}
+.checkout-form{margin-top:2rem;background:var(--off-black);border:1px solid var(--border);padding:1.75rem}
+.checkout-form h3{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;color:var(--cream);margin-bottom:1rem}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem}
+.form-group input,.form-group textarea{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--border);color:var(--cream);padding:0.75rem;border-radius:4px;font-size:0.85rem;font-family:'Jost',sans-serif}
+.form-group textarea{resize:vertical;min-height:80px}
+.payment-methods{margin-top:1.5rem}
+.payment-methods h4{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:300;color:var(--cream);margin-bottom:0.75rem}
+.payment-option{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem}
+.payment-option input[type="radio"]{accent-color:var(--gold)}
+.payment-option label{font-size:0.85rem;color:var(--cream);cursor:pointer}
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--off-black);border:1px solid var(--gold);padding:0.85rem 1.5rem;font-size:0.78rem;letter-spacing:0.08em;color:var(--gold-light);transform:translateY(80px);opacity:0;transition:all 0.35s;z-index:200;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* INFO BOX */
+.info-box{background:rgba(184,151,90,0.07);border:1px solid var(--border);padding:1.25rem 1.5rem;margin:1.5rem 2rem;max-width:1060px;margin-left:auto;margin-right:auto;display:flex;gap:1rem;align-items:flex-start}
+.info-box-icon{color:var(--gold);font-size:1.1rem;margin-top:2px;flex-shrink:0}
+.info-box p{font-size:0.78rem;color:rgba(247,243,238,0.55);line-height:1.7;letter-spacing:0.03em}
+.info-box code{background:rgba(184,151,90,0.15);color:var(--gold-light);padding:1px 6px;font-family:monospace;font-size:0.75rem}
+
+/* MODAL PRODUCTO */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.8);display:none;z-index:300;align-items:center;justify-content:center}
+.modal-bg.active{display:flex}
+.modal-box{background:var(--off-black);border:1px solid var(--border);max-width:1000px;width:90%;padding:2rem;display:grid;grid-template-columns:1fr 1fr;gap:2rem;max-height:85vh;overflow-y:auto}
+.modal-img{width:100%;aspect-ratio:1;background:#0f0d0a;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.modal-img img{width:100%;height:100%;object-fit:contain;transition:transform 0.4s}
+.modal-details h2{font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--cream);margin-bottom:0.5rem}
+.modal-details .brand{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.modal-details .desc{font-size:0.9rem;color:rgba(247,243,238,0.6);line-height:1.8;margin-bottom:1.5rem}
+.size-select{margin-bottom:1.5rem}
+.size-select label{display:block;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem}
+.size-buttons{display:flex;gap:0.75rem;flex-wrap:wrap}
+.size-btn{background:none;border:1px solid var(--border);color:var(--cream);padding:0.6rem 1rem;font-size:0.75rem;text-transform:uppercase;cursor:pointer;transition:all 0.2s;font-family:'Jost',sans-serif}
+.size-btn:hover{border-color:var(--gold)}
+.size-btn.selected{background:var(--gold);border-color:var(--gold);color:var(--black)}
+.presentation-select{margin-bottom:1.5rem}
+.presentation-select label{display:block;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem}
+.presentation-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.6rem}
+.presentation-btn{background:none;border:1px solid var(--border);color:var(--cream);padding:0.5rem;display:flex;align-items:center;gap:0.6rem;font-size:0.7rem;text-align:left;cursor:pointer;transition:all 0.2s;font-family:'Jost',sans-serif}
+.presentation-btn img{width:42px;height:42px;object-fit:cover;border:1px solid var(--border);flex-shrink:0}
+.presentation-btn:hover{border-color:var(--gold)}
+.presentation-btn.selected{background:var(--gold);border-color:var(--gold);color:var(--black)}
+.presentation-preview{margin-top:1rem;border:1px solid var(--border);padding:0.75rem;text-align:center;background:rgba(255,255,255,0.03)}
+.presentation-preview img{width:100%;max-height:180px;object-fit:contain;display:block}
+.presentation-preview p{margin-top:0.5rem;font-size:0.7rem;color:var(--gold-light);letter-spacing:0.1em;text-transform:uppercase}
+.modal-price{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--gold-light);margin-bottom:2rem}
+.modal-actions{display:flex;gap:1rem}
+.modal-add{flex:1;background:var(--gold);border:none;color:var(--black);padding:1rem;font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:background 0.2s;font-family:'Jost',sans-serif}
+.modal-add:hover{background:var(--gold-light)}
+.modal-close{background:none;border:1px solid var(--border);color:var(--cream);padding:1rem;font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;font-family:'Jost',sans-serif}
+.modal-close:hover{border-color:var(--gold);color:var(--gold)}
+@media(max-width:768px){.modal-box{grid-template-columns:1fr;padding:1.5rem}.modal-img{aspect-ratio:1}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">CSR <span>SCENTS</span></div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" class="active" id="nav-home">Inicio</a></li>
+    <li><a onclick="showPage('catalogo')" id="nav-catalogo">Catálogo</a></li>
+    <li><a onclick="showPage('ofertas')" id="nav-ofertas">Ofertas</a></li>
+    <li><a onclick="showPage('carrito')" id="nav-carrito">Carrito</a></li>
+  </ul>
+  <button class="cart-btn" onclick="showPage('carrito')">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.8a2 2 0 001.9-1.4L21 8H6"/></svg>
+    Carrito
+    <span class="cart-count" id="cart-count">0</span>
+  </button>
+</nav>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Perfumería inspirada · Decants originales</div>
+      <div class="divider"></div>
+      <h1>El arte del<br><em>buen gusto</em><br>en cada gota</h1>
+      <p class="hero-sub">Explora las mejores fragancias <br>en una presentacion perfecta parra ti.</p>
+      <button class="btn-primary" onclick="showPage('catalogo')">Explorar catálogo</button>
+    </div>
+  </div>
+  <div class="brands-section">
+    <div class="section-label">Presentaciones</div>
+    <div class="presentation-grid">
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/treinta.png" alt="Presentacion 30ML"></div>
+        <p>Presentacion 30ML</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/sesenta.png" alt="Presentacion 60ML"></div>
+        <p>Presentacion 60ML</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/noventa.png" alt="Presentacion 90ML"></div>
+        <p>Presentacion 90ML</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/decants.png" alt="Decants de 5ml o 10ml"></div>
+        <p>Decants de 5ml o 10ml. (perfumeria original)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="brands-section">
+    <div class="section-label">Presentaciones de lujo</div>
+    <div class="presentation-grid">
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/Tipovalen.png" alt="Tipo Valentino Born in roma"></div>
+        <p>Tipo Valentino Born in roma</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/tipojean.png" alt="Tipo Jean 30ML"></div>
+        <p>Tipo Jean</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/Tipolv.png" alt="Tipo Louis Vuitton"></div>
+        <p>Tipo Louis Vuitton</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/Tiposky.png" alt="Tipo Sky"></div>
+        <p>Tipo Sky</p>
+      </div>
+       <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/tipobur.png" alt="Tipo Burberry"></div>
+        <p>Tipo Burberry</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/Tipoford.png" alt="Tipo Ford"></div>
+        <p>Tipo Ford</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/tipomochino.png" alt="Tipo Moschino"></div>
+        <p>Tipo Moschino</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/Tipoaura.png" alt="Tipo Aura"></div>
+        <p>Tipo Aura</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/TipoBala.png" alt="Tipo Bala"></div>
+        <p>Tipo Bala</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/TipoImperio.png" alt="Tipo Imperio"></div>
+        <p>Tipo Imperio</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/Sky100.png" alt="Tipo Sky100"></div>
+        <p>Tipo Sky 100ML</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/tipoversace.png" alt="Tipo Versace"></div>
+        <p>Tipo Versace</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/tipojarron.png" alt="Tipo Jarrón"></div>
+        <p>Tipo Jarrón</p>
+      </div>
+      <div class="presentation-card">
+        <div class="presentation-image"><img src="imagenes/tipogranada.png" alt="Tipo Granada"></div>
+        <p>Tipo Granada</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CATÁLOGO -->
+<div id="page-catalogo" class="page">
+  <div class="page-header">
+    <h2>Catálogo</h2>
+    <p>Todas las fragancias · Decants originales certificados</p>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCatalog('todos',this)">Todos</button>
+    <button class="filter-btn" onclick="filterCatalog('inspirada',this)">Inspirada</button>
+    <button class="filter-btn" onclick="filterCatalog('hombre',this)">Hombre</button>
+    <button class="filter-btn" onclick="filterCatalog('mujer',this)">Mujer</button>
+    <button class="filter-btn" onclick="filterCatalog('original',this)">Original</button>
+    <div class="view-toggle">
+      <button class="view-btn active" data-view="grid" onclick="setCatalogView('grid', this)">Cuadros</button>
+      <button class="view-btn" data-view="list" onclick="setCatalogView('list', this)">Lista</button>
+    </div>
+  </div>
+  <aside class="filter-sidebar" id="filter-sidebar">
+    <div class="filter-sidebar-header">
+      <h3>Filtros</h3>
+      <button class="close-filter" onclick="toggleFilterSidebar(false)">×</button>
+    </div>
+    <div class="filter-section">
+      <h4>Familia</h4>
+      <button class="filter-option active" data-family="todos" onclick="setFamilyFilter('todos', this)">Todos</button>
+      <button class="filter-option" data-family="Hombre" onclick="setFamilyFilter('Hombre', this)">Hombre</button>
+      <button class="filter-option" data-family="Mujer" onclick="setFamilyFilter('Mujer', this)">Mujer</button>
+      <button class="filter-option" data-family="original" onclick="setFamilyFilter('original', this)">Original</button>
+      <button class="filter-option" data-family="amaderado" onclick="setFamilyFilter('amaderado', this)">Amaderado</button>
+      <button class="filter-option" data-family="fresco" onclick="setFamilyFilter('fresco', this)">Fresco</button>
+      <button class="filter-option" data-family="dulce" onclick="setFamilyFilter('dulce', this)">Dulce</button>
+      <button class="filter-option" data-family="Aromatico" onclick="setFamilyFilter('Aromatico', this)">Aromatico</button>
+    </div>
+    <div class="filter-section">
+      <h4>Buscar</h4>
+      <input type="text" id="filter-search" placeholder="Marca, nombre o descripción" oninput="updateSearchFilter(this.value)">
+    </div>
+    <div class="filter-actions">
+      <button class="clear-filters-btn" onclick="clearFilters()">Limpiar filtros</button>
+      <button class="apply-filters-btn" onclick="applyFilters()">Aplicar filtros</button>
+    </div>
+  </aside>
+  <div class="filter-backdrop" id="filter-backdrop" onclick="toggleFilterSidebar(false)"></div>
+  <div class="catalog-grid" id="catalog-grid"></div>
+</div>
+
+<!-- OFERTAS -->
+<div id="page-ofertas" class="page">
+  <div class="page-header">
+    <h2>Ofertas</h2>
+    <p>Fragancias seleccionadas · Tiempo limitado</p>
+  </div>
+  <div class="offer-banner">
+    <h3>Promociones proximamente</h3>
+    <p>Fragancias premium a precios especiales muy pronto</p>
+  </div>
+  <div class="catalog-grid" id="ofertas-grid"></div>
+</div>
+
+<!-- CARRITO -->
+<div id="page-carrito" class="page">
+  <div class="cart-page">
+    <div class="page-header" style="padding:3rem 0 2rem;border-bottom:1px solid var(--border);margin-bottom:0">
+      <h2>Tu carrito</h2>
+      <p>Revisa tu selección antes de continuar</p>
+    </div>
+    <div id="cart-content"></div>
+  </div>
+</div>
+
+<!-- MODAL PRODUCTO -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal-box">
+    <div class="modal-img" id="modalImg"></div>
+    <div class="modal-details">
+      <div class="brand" id="modalBrand"></div>
+      <h2 id="modalName"></h2>
+      <p class="desc" id="modalDesc"></p>
+      <div class="size-select">
+        <label>Elige el tamaño</label>
+        <div class="size-buttons" id="sizeButtons"></div>
+      </div>
+      <div class="presentation-select">
+        <label>Elige el diseño de presentación</label>
+        <div class="presentation-buttons" id="presentationButtons"></div>
+        <div class="presentation-preview" id="presentationPreview"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-add" onclick="agregarDelModal()">Agregar al carrito</button>
+        <button class="modal-close" onclick="cerrarModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+const products = [
+  {id:1,  brand:'INSPIRADO',  name:'9-Am Dive', imagen:'imagenes/nine-am.png', desc:'Fresco, cítrico, marino, limpio y acuático. Perfecto para el día.',      family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+  {id:2,  brand:'INSPIRADO', name:'Khamrah',  imagen:'imagenes/khamra.png',      desc:'Dulce, avainillado, especiado, cálido con notas de canela.',              family:'hombre',    tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false}, 
+  {id:3,  brand:'INSPIRADO',        name:'Mandarin Sky',     imagen:'imagenes/mandarin.png', desc:'Cítrico, dulce, gourmand y aromático. Notas de mandarina fresca.',          family:'hombre',  tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+  {id:4,  brand:'INSPIRADO',            name:'GENTLEMAN GIVENCHY',      imagen:'imagenes/GENTLEMAN-GIVENCHY.png',  desc:'Amaderado,Wisky, iris, ambar, atalcado, para la noche',        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+  {id:5,  brand:'INSPIRADO',            name:'HAWAS KOBRA',      imagen:'imagenes/HAWAS-KOBRA.png',  desc:'Citrico, fresco, amaderado, ambar, para el dia',        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+  {id:6,  brand:'INSPIRADO',            name:'INVICTUS',      imagen:'imagenes/INVICTUS.png',  desc:'agrio, aromatico, picante, acuatico, para el dia',        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+  {id:7,  brand:'INSPIRADO',            name:'INVICTUS VICTORY ELIXIR',      imagen:'imagenes/INVICTUS-VICTORY-ELIXIR.png',  desc:'vainilla,dulce, ambar, para la noche  .',        family:'hombre', tamaños:[{ml:30},{ml:60},
+  {ml:90}], featured:true,  oferta:false, agotado:false},
+  {id:9,  brand:'INSPIRADO',            name:'1 MILLION PACO RABANNE',      imagen:'imagenes/one-million.png',  desc:'Calido, dulce, amaderado, para la noche.',        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+
+  {id:10,  brand:'INSPIRADO',            name:'PURE XS PACO RABANNE',      imagen:'imagenes/pure-xs.png',  desc:'Calido, dulce, avainillado, para la noche..',        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+
+  {id:11,  brand:'INSPIRADO',            name:'ODYSSEY MEGA',      imagen:'imagenes/mega.png',  desc:'citrico, aromatico, especiado, para el dia.',        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+
+  {id:12,  brand:'INSPIRADO',            name:'BLEU DE CHANEL CHANEL',      imagen:'imagenes/bleu-chanel.png',  desc:'Citrico, amadderado, calido y aromatico, Versatil .',        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+  
+  {id:13,  brand:'INSPIRADO',            name:'SAUVAGE EAU FORTE DIOR',      imagen:'imagenes/sauvage.png',  desc:'Fresco-especiado, citrico, ambar, amaderado, versatil.',        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+  
+  {id:14,  brand:'INSPIRADO',            name:'SAUVAGE ELIXIR DIOR',      imagen:'imagenes/sauvage-elixir.png',  desc:'amaderado, especiado, calido, para la noche.',        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+  
+  {id:15,  brand:'INSPIRADO',            name:'LACOSTE WHITE',      imagen:'imagenes/lacoste-blanca.png',  desc:'Citrico, amadderado, calido y aromatico, Para el dia .',        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+  
+  {id:16,  brand:'INSPIRADO',            name:'LACOSTE RED',      imagen:'imagenes/lacoste-red.png',  desc:'Afrutado, fresco, tropial, para el dia.',        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+  
+  {id:17,  brand:'INSPIRADO',            name:'LACOSTE BLACK',      imagen:'imagenes/lacoste-black.png',  desc:'Amaderado, aromatico, acuatico, fresco, versatil.',        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true,  oferta:false, agotado:false},
+  {id:18, brand:'INSPIRADO', name:'His Confession Lattafa',  imagen:'imagenes/His-Confession.png',  desc:'Ambar, avanillado, aromatico, para la noche.',   family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:19, brand:'INSPIRADO', name:'ASAD ELIXIR',             imagen:'imagenes/ASAD-ELIXIR.png',     desc:'Ambar, amaderado, tabaco, dulce, para la noche.', family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:20, brand:'INSPIRADO', name:'Asad Lattafa',            imagen:'imagenes/Asad-Lattafa.png',    desc:'Ambar, fresco, calido, amaderado, para la noche.',family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:21, brand:'INSPIRADO', name:'Asad Bourbon',            imagen:'imagenes/Asad-Bourbon.png',    desc:'Avainillado, cacao, dulce, lavanda, para la noche.',family:'hombre',tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:22, brand:'INSPIRADO', name:'Eros Versace',            imagen:'imagenes/eros.png',            desc:'Menta, manzana verde y limón, versátil.',         family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:23, brand:'INSPIRADO', name:'Eros Flame Versace',      imagen:'imagenes/flame.png',           imagen:'imagenes/flame.png',    desc:'Cítrico, fresco especiado, calido, para la noche.',family:'hombre',tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:24, brand:'INSPIRADO', name:'Winner Sport Esika',                  imagen:'imagenes/winner.png',        desc:'Citrico, amaderado, aromatico, para el dia.',                    family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:25, brand:'INSPIRADO', name:'Dorsay Esika',                        imagen:'imagenes/dorsay.png',        desc:'Amaderado, citrico, aromatico, versátil.',                        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:26, brand:'INSPIRADO', name:'Polo Blue Ralph Lauren',              imagen:'imagenes/polo-blue.png',     desc:'Acuatico, fresco especiado, verde, para el dia.',                 family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:27, brand:'INSPIRADO', name:'Light Blue Pour Homme',               imagen:'imagenes/light.png',         desc:'Citrico, fresco, aromatico, para el dia.',                        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:28, brand:'INSPIRADO', name:'Toy Boy Moschino',                    imagen:'imagenes/toy-boy.png',       desc:'Floral, amaderado, fresco, muy versátil.',                        family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:29, brand:'INSPIRADO', name:'Toy Boy 2',                           imagen:'imagenes/toy2.png',          desc:'Fresco, amaderado, calido, café, para la noche.',                 family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:30, brand:'INSPIRADO', name:'Althaïr Parfums de Marly',            imagen:'imagenes/althari.png',       desc:'Dulce, avainillado, canela, para la noche.',                      family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:31, brand:'INSPIRADO', name:'Valentino Uomo Born in Roma Intense', imagen:'imagenes/valentino.png',     desc:'Lavanda, avainillado, aromatico, para la noche.',                 family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:32, brand:'INSPIRADO', name:'Valentino Uomo Born in Roma',         imagen:'imagenes/valentino2.png',   desc:'Mineral, amaderado, aromatico, para el dia.',                     family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:33, brand:'INSPIRADO', name:'Le Male Le Parfum JPG',               imagen:'imagenes/le-male.png',       desc:'Calido especiado, avainillado, lavanda, para la noche.',          family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:34, brand:'INSPIRADO', name:'Ultra Male Jean Paul Gaultier',       imagen:'imagenes/ultra-male.png',    desc:'Avainillado, afrutado, aromatico, dulce, para la noche.',         family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:35, brand:'INSPIRADO', name:'Le Male Elixir Jean Paul Gaultier',   imagen:'imagenes/le-male-elixir.png',desc:'Avainillado, dulce, amielado, para la noche.',                     family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:36, brand:'INSPIRADO', name:'Le Beau Le Parfum Jean Paul Gaultier',imagen:'imagenes/le-beau.png',       desc:'Dulce, coco, ambar, avainillado, versátil.',                      family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:37, brand:'INSPIRADO', name:'Scandal Jean Paul Gaultier',          imagen:'imagenes/scandal.png',       desc:'Caramelo, aromatico, dulce, para la noche.',                      family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:38, brand:'INSPIRADO', name:'212 VIP Black',                       imagen:'imagenes/212-black.png',     desc:'Aromatico, avainillado, especiado suave, para la noche.',         family:'hombre', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:39, brand:'INSPIRADO', name:'Kayali Eden Sparkling Lychee',            imagen:'imagenes/kayali.png',       desc:'Afrutado, dulce y floral. Recomendado principalmente para el día.',           family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:40, brand:'INSPIRADO', name:'Yum Boujee Marshmellow',                  imagen:'imagenes/yum.png',          desc:'Malvavisco, dulce y avainillado. Recomendado principalmente para la noche.',   family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:41, brand:'INSPIRADO', name:'Choco Overdose',                          imagen:'imagenes/choco.png',        desc:'Chocolate, dulce y gourmand. Recomendado principalmente para la noche.',      family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:42, brand:'INSPIRADO', name:'Mallow Madness',                          imagen:'imagenes/mallow.png',       desc:'Malvavisco, cremoso y dulce. Recomendado principalmente para la noche.',      family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:43, brand:'INSPIRADO', name:'Vainilla Freak',                          imagen:'imagenes/vainilla-freak.png',desc:'Vainilla, ambarado y dulce. Recomendado principalmente para la noche.',      family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:44, brand:'INSPIRADO', name:'Whipped Pleasure',                        imagen:'imagenes/whipped.png',      desc:'Cremoso, vainilla y gourmand. Recomendado principalmente para la noche.',    family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:45, brand:'INSPIRADO', name:'Mayar Lattafa',                           imagen:'imagenes/mayar.png',        desc:'Afrutado, floral y almizclado. Recomendado principalmente para el día.',      family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:46, brand:'INSPIRADO', name:'Yara Elixir',                             imagen:'imagenes/yara-elixir.png',  desc:'Dulce, floral y vainilla. Recomendado para el día y la noche.',               family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:47, brand:'INSPIRADO', name:'Yara Lattafa',                            imagen:'imagenes/yara1.png',        desc:'Tropical, dulce y avainillado. Recomendado para el día y la noche.',         family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:48, brand:'INSPIRADO', name:'Noble Blush Lattafa',                     imagen:'imagenes/noble.png',        desc:'Floral, afrutado y almizclado. Recomendado principalmente para el día.',      family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:49, brand:'INSPIRADO', name:'Eclaire Lattafa',                         imagen:'imagenes/eclari.png',       desc:'Caramelo, vainilla y lactónico. Recomendado principalmente para la noche.',  family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:50, brand:'INSPIRADO', name:'Cloud Ariana Grande',                     imagen:'imagenes/cloud.png',        desc:'Lactónico, dulce y almizclado. Recomendado para el día y la noche.',         family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:51, brand:'INSPIRADO', name:'Cloud Pink Ariana Grande',                imagen:'imagenes/cloud-pink.png',   desc:'Dulce, coco y afrutado. Recomendado para el día y la noche.',                family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:52, brand:'INSPIRADO', name:'Odyssey Candee Armaf',                    imagen:'imagenes/candee.png',       desc:'Caramelo, vainilla y afrutado. Recomendado principalmente para la noche.',  family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:53, brand:'INSPIRADO', name:'Yum Yum Armaf',                           imagen:'imagenes/yumyum.png',       desc:'Afrutado, dulce y floral. Recomendado principalmente para el día.',           family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:54, brand:'INSPIRADO', name:'Valentino Donna Born In Roma Coral Fantasy',imagen:'imagenes/donna.png',      desc:'Afrutado, floral y almizclado. Recomendado para el día y la noche.',         family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:55, brand:'INSPIRADO', name:'212 VIP Rosé',                            imagen:'imagenes/212mujer.png',     desc:'Afrutado, champaña y almizclado. Recomendado para el día y la noche.',       family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:56, brand:'INSPIRADO', name:'Good Girl Carolina Herrera',              imagen:'imagenes/good-girl.png',    desc:'Dulce, avainillado y floral blanco. Recomendado principalmente para la noche.',family:'mujer',tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:57, brand:'INSPIRADO', name:'Carolina Herrera Tradicional',            imagen:'imagenes/tradicional.png',  desc:'Floral blanco, nardos y amaderado. Recomendado principalmente para la noche.',family:'mujer',tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:58, brand:'INSPIRADO', name:'Sparkling Lacoste',                       imagen:'imagenes/sparkling.png',    desc:'Cítrico, floral y fresco. Recomendado principalmente para el día.',           family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:59, brand:'INSPIRADO', name:'Amor Amor Cacharel',                      imagen:'imagenes/amor.png',         desc:'Cítrico, afrutado y vainilla. Recomendado para el día y la noche.',          family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:60, brand:'INSPIRADO', name:'Mango Temptation Victoria\'s Secret',     imagen:'imagenes/mango-temp.png',   desc:'Mango, tropical y dulce. Recomendado principalmente para el día.',            family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:61, brand:'INSPIRADO', name:'Scandal Jean Paul Gaultier',              imagen:'imagenes/scaldal-jpg.png',  desc:'Miel, dulce y floral blanco. Recomendado principalmente para la noche.',     family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:62, brand:'INSPIRADO', name:'9 AM Pour Femme Afnan',                   imagen:'imagenes/nine-pour.png',     desc:'Cítrico, floral y almizclado. Recomendado principalmente para el día.',       family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:63, brand:'INSPIRADO', name:'Loquito Por Ti',                          imagen:'imagenes/loquito.png',      desc:'Afrutado, floral y dulce. Recomendado para el día y la noche.',              family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:64, brand:'INSPIRADO', name:'Toy 2 Bubble Gum Moschino',               imagen:'imagenes/toy2-mujer.png',   desc:'Chicle, dulce y afrutado. Recomendado principalmente para el día.',           family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:65, brand:'INSPIRADO', name:'Ralph Ralph Lauren',                      imagen:'imagenes/ralph.png',        desc:'Manzana, cítrico y floral. Recomendado principalmente para el día.',          family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},
+{id:66, brand:'INSPIRADO', name:'Selena Gomez Parfum',                     imagen:'imagenes/selena.png',       desc:'Afrutado, frutal y dulce. Recomendado para el día y la noche.',              family:'mujer', tamaños:[{ml:30},{ml:60},{ml:90}], featured:true, oferta:false, agotado:false},  
+{id:67, brand:'DECANT ORIGINAL', name:'Khamrah Qahwa - Lataffa',                     imagen:'imagenes/decant-qahwa.png',       desc: 'Calido, especiado, cafe, para la noche.',    family:'original', tamaños:[{ml:5},{ml:10}], featured:true, oferta:true, agotado:false},
+{id:68, brand:'DECANT ORIGINAL', name:'Odyssey Aqua - Armaf',    imagen:'imagenes/decant-aqua.png',       desc: 'Aromatico, citrico, fresco, perfecto para el dia.',    family:'original', tamaños:[{ml:5},{ml:10}], featured:true, oferta:true, agotado:false},
+{id:69, brand:'DECANT ORIGINAL', name:'9 Am Dive - Afnan',                     imagen:'imagenes/decant-nine.png',       desc: 'afrutado, verde, amaderado, dulce, perfecto para el dia..',    family:'original', tamaños:[{ml:5},{ml:10}], featured:true, oferta:true, agotado:false},
+{id:70, brand:'INSPIRADO', name:'Afnan 9PM',                          imagen:'imagenes/9pm.png',          desc:'Avainillado, dulce y cálido especiado. Recomendado principalmente para la noche.', family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:71, brand:'INSPIRADO', name:'212 Men',                            imagen:'imagenes/212man.png',        desc:'Cítrico, verde, fresco, especiado y aromático. Recomendado para el día.',           family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:72, brand:'INSPIRADO', name:'212 VIP',                            imagen:'imagenes/212vip.png',        desc:'Fresco especiado, aromático, vodka y amaderado. Uso versátil.',                     family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:73, brand:'INSPIRADO', name:'Bad Boy Carolina Herrera',           imagen:'imagenes/badboy.png',        desc:'Cálido especiado, cacao y aromático. Recomendado para la noche.',                  family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:74, brand:'INSPIRADO', name:'Bharara King',                       imagen:'imagenes/baharaking.png',    desc:'Cítrico, afrutado, dulce y avainillado. Uso versátil.',                             family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:75, brand:'INSPIRADO', name:'Bharara Onix',                       imagen:'imagenes/baharaonyx.png',    desc:'Ámbar, avainillado y aromático. Uso versátil.',                                     family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:76, brand:'INSPIRADO', name:'Boss Bottled',                       imagen:'imagenes/bossboss.png',      desc:'Amaderado, afrutado y avainillado. Recomendado para el día.',                      family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:77, brand:'INSPIRADO', name:'Boss Bottled Parfum',                imagen:'imagenes/bossparfum.png',    desc:'Amaderado, cuero y ámbar. Recomendado para la noche.',                             family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:78, brand:'INSPIRADO', name:'Hugo Boss Unlimited',                imagen:'imagenes/bossunlimited.png', desc:'Verde, afrutado, dulce y aromático. Recomendado para el día.',                     family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:79, brand:'INSPIRADO', name:'Club de Nuit Intense Man',           imagen:'imagenes/clubdenuit.png',    desc:'Cítrico, afrutado, cuero y ahumado. Uso versátil.',                                 family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:80, brand:'INSPIRADO', name:'Aventus Creed',                      imagen:'imagenes/creed.png',         desc:'Afrutado, dulce y amaderado. Uso versátil.',                                        family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:81, brand:'INSPIRADO', name:'Imagination Louis Vuitton',          imagen:'imagenes/imagination.png',   desc:'Cítrico, fresco especiado y verde.',                                                family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:82, brand:'INSPIRADO', name:'L\'Immensité Louis Vuitton',         imagen:'imagenes/immensite.png',     desc:'Aromático, fresco especiado y cítrico.',                                            family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:83, brand:'INSPIRADO', name:'Pour Homme Issey Miyake',            imagen:'imagenes/isseymiyake.png',   desc:'Cítrico, fresco especiado y verde.',                                                family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:84, brand:'INSPIRADO', name:'Silver Mountain Water Creed',        imagen:'imagenes/silvercreed.png',   desc:'Cítrico, afrutado y verde. Uso versátil.',                                          family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:85, brand:'INSPIRADO', name:'Plus Plus Masculine Diesel',         imagen:'imagenes/plusplus.png',      desc:'Cálido especiado, cítrico y aromático.',                                            family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:86, brand:'INSPIRADO', name:'Y Le Parfum Yves Saint Laurent',     imagen:'imagenes/Yves.png',          desc:'Aromático, fresco especiado y fresco.',                                             family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+{id:87, brand:'INSPIRADO', name:'Y Eau de Parfum Yves Saint Laurent', imagen:'imagenes/yyves.png',         desc:'Aromático, fresco especiado y amaderado.',                                          family:'hombre', tamaños:[{ml:30,precio:18000},{ml:60,precio:30000},{ml:90,precio:40000}], featured:true, oferta:true, agotado:false},
+];
+
+const preciosPorTamaño={30:18000,50:25000,60:30000,90:40000,100:45000,5:17000,10:30000};
+let cart=[];
+
+const whatsappNumber = "573195147810"; // Reemplaza con tu número de WhatsApp real (incluyendo código de país, sin +)
+
+function fmt(n){return'$'+n.toLocaleString('es-CO')}
+
+function placeholderHTML(){
+  return `<div class="img-placeholder">
+    <div class="placeholder-bottle">
+      <div class="pb-body"></div><div class="pb-neck"></div><div class="pb-cap"></div>
+    </div>
+    <div class="placeholder-label">sin imagen</div>
+  </div>`;
+}
+
+function imgHTML(p){
+  /* Intenta cargar la imagen local; si falla muestra el placeholder */
+  return `<img src="${p.imagen}" alt="${p.name}"
+    onerror="this.parentElement.innerHTML='${placeholderHTML().replace(/'/g,'&apos;').replace(/"/g,'&quot;')}'"
+    style="width:100%;height:100%;object-fit:cover;display:block">`;
+}
+
+function cardHTML(p){
+  return `<div class="product-card" onclick="abrirModal(${p.id})">
+    <div class="card-img">
+      ${p.oferta?'<div class="card-badge oferta">Oferta</div>':''}
+      ${imgHTML(p)}
+      ${p.agotado ? '<div class="sold-out">Agotado</div>' : ''}
+    </div>
+    <div class="card-body">
+      <div class="card-brand">${p.brand}</div>
+      <div class="card-name">${p.name}</div>
+      <div class="card-desc">${p.desc}</div>
+      <div class="card-footer">
+        <button class="add-btn" onclick="event.stopPropagation(); abrirModal(${p.id})">+ Ver</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function cartImgHTML(p){
+  return `<img src="${p.imagen}" alt="${p.name}"
+    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+    style="width:100%;height:100%;object-fit:cover">
+    <div class="ci-img-placeholder" style="display:none">
+      <div class="ci-mini-bottle"><div class="b"></div><div class="n"></div><div class="c"></div></div>
+    </div>`;
+}
+
+const catalogFilters={family:'todos',search:''};
+let catalogView='grid';
+
+function normalizeFilterValue(value){
+  const normalized=String(value||'').trim().toLowerCase();
+  const aliases={
+    todos:'todos',
+    all:'todos',
+    inspirada:'inspirada',
+    inspirado:'inspirada',
+    hombre:'hombre',
+    mujer:'mujer',
+    original:'original',
+    decants:'original',
+    decantsoriginal:'original',
+    amaderado:'amaderado',
+    fresco:'fresco',
+    dulce:'dulce',
+    aromatico:'aromatico',
+    aromatico:'aromatico'
+  };
+  return aliases[normalized] || normalized;
+}
+
+function familyMatchesProduct(product, selectedFilter){
+  const selected=normalizeFilterValue(selectedFilter);
+  if(selected==='todos') return true;
+  const productFamily=normalizeFilterValue(product.family);
+  if(selected==='inspirada'){
+    return productFamily==='original' || /inspirado/.test((product.brand||'').toLowerCase()) || /inspirado/.test((product.name||'').toLowerCase());
+  }
+  return productFamily===selected;
+}
+
+function getFilteredProducts(list){
+  const searchText=catalogFilters.search.trim().toLowerCase();
+  return (list||products).filter(p=>{
+    const familyOk=familyMatchesProduct(p, catalogFilters.family);
+    const text=`${p.brand} ${p.name} ${p.desc}`.toLowerCase();
+    const searchOk=!searchText||text.includes(searchText);
+    return familyOk&&searchOk;
+  });
+}
+
+function renderCatalog(){
+  const filtered=getFilteredProducts();
+  const container=document.getElementById('catalog-grid');
+  container.innerHTML=filtered.length?filtered.map(cardHTML).join(''):'<div class="no-results">No hay resultados que coincidan con los filtros.</div>';
+  container.classList.remove('grid-view','list-view');
+  container.classList.add(catalogView==='list'?'list-view':'grid-view');
+}
+function renderOfertas(){document.getElementById('ofertas-grid').innerHTML=products.filter(p=>p.oferta).map(cardHTML).join('')}
+
+function setCatalogView(view, btn){
+  catalogView=view;
+  const container=document.getElementById('catalog-grid');
+  if(container){
+    container.classList.remove('grid-view','list-view');
+    container.classList.add(view==='list'?'list-view':'grid-view');
+  }
+  document.querySelectorAll('.view-btn').forEach(el=>el.classList.toggle('active', el.dataset.view===view));
+}
+
+function setFamilyFilter(value, btn){
+  const normalized=normalizeFilterValue(value);
+  catalogFilters.family=normalized;
+  document.querySelectorAll('.filter-option').forEach(el=>el.classList.toggle('active', normalizeFilterValue(el.dataset.family)===normalized));
+  document.querySelectorAll('.filter-btn').forEach(el=>el.classList.toggle('active', normalizeFilterValue(el.textContent)===normalized));
+  if(btn)btn.classList.add('active');
+}
+
+function updateSearchFilter(value){catalogFilters.search=value}
+function clearFilters(){
+  catalogFilters.family='todos';
+  catalogFilters.search='';
+  document.getElementById('filter-search').value='';
+  const defaultBtn=document.querySelector('.filter-option[data-family="todos"]');
+  setFamilyFilter('todos', defaultBtn);
+  renderCatalog();
+}
+function applyFilters(){renderCatalog();toggleFilterSidebar(false)}
+
+function toggleFilterSidebar(open){const sidebar=document.getElementById('filter-sidebar');const backdrop=document.getElementById('filter-backdrop');
+  sidebar.classList.toggle('open',open);
+  backdrop.classList.toggle('show',open);
+}
+
+function filterCatalog(f,btn){setFamilyFilter(f,btn);renderCatalog()}
+
+function renderCart(){
+  const el=document.getElementById('cart-content');
+  if(!cart.length){
+    el.innerHTML=`<div class="cart-empty"><div class="empty-icon">∅</div><p>Tu carrito está vacío</p><button class="btn-primary" onclick="showPage('catalogo')">Explorar catálogo</button></div>`;
+    return;
+  }
+  el.innerHTML=`<div class="cart-items">${cart.map(item=>`
+    <div class="cart-item">
+      <div class="ci-img">${cartImgHTML(item)}</div>
+      <div class="ci-info">
+        <div class="ci-brand">${item.brand}</div>
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-ml">${item.ml}</div>
+        <div class="ci-ml">${item.presentacion}</div>
+      </div>
+      <div class="ci-qty">
+        <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+      </div>
+      <button class="ci-remove" onclick="removeItem(${item.id})">×</button>
+    </div>`).join('')}</div>
+  <div class="checkout-form">
+    <h3>Información de envío</h3>
+    <div class="form-group">
+      <label for="fullname">Nombre completo</label>
+      <input type="text" id="fullname" name="fullname" required>
+    </div>
+    <div class="form-group">
+      <label for="address">Dirección</label>
+      <input type="text" id="address" name="address" required>
+    </div>
+    <div class="form-group">
+      <label for="city">Ciudad</label>
+      <input type="text" id="city" name="city" required>
+    </div>
+    <div class="form-group">
+      <label for="email">Correo electrónico</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+    <div class="form-group">
+      <label for="phone">Número de teléfono</label>
+      <input type="tel" id="phone" name="phone" required>
+    </div>
+    <div class="form-group">
+      <label for="notes">Observaciones de la dirección</label>
+      <textarea id="notes" name="notes"></textarea>
+    </div>
+    <div class="payment-methods">
+      <h4>Método de pago</h4>
+      <div class="payment-option">
+        <input type="radio" id="transferencia" name="payment" value="transferencia" required>
+        <label for="transferencia">Transferencia bancaria</label>
+      </div>
+      <div class="payment-option">
+        <input type="radio" id="pagoenefectivo" name="payment" value="pagoenefectivo" required>
+        <label for="pagoenefectivo">Pago en efectivo</label>
+      </div>
+    </div>
+  </div>
+  <button class="checkout-btn" onclick="proceedToPayment()">Proceder al pago</button>`;
+}
+
+function addToCart(id,btn){
+  const p=products.find(x=>x.id===id);
+  const ex=cart.find(x=>x.id===id&&x.tamaño===modalTamaño&&x.presentacion===modalPresentacion);
+  if(ex){
+    ex.qty++;
+  }else{
+    cart.push({...p,qty:1,tamaño:modalTamaño,precio:modalPrecio,ml:modalTamaño+'ml',presentacion:modalPresentacion});
+  }
+  updateCartCount();
+  highlightCartButton();
+  showToast(`${p.name} (${modalTamaño}ml) agregado al carrito`);
+  if(document.getElementById('page-carrito').classList.contains('active'))renderCart();
+}
+
+function changeQty(id,d){
+  const item=cart.find(x=>x.id===id);
+  if(!item)return;
+  item.qty+=d;
+  if(item.qty<=0){removeItem(id);return;}
+  renderCart();
+}
+
+function removeItem(id){
+  cart=cart.filter(x=>x.id!==id);
+  updateCartCount();renderCart();renderAll();
+}
+
+function updateCartCount(){
+  const t=cart.reduce((s,i)=>s+i.qty,0);
+  const el=document.getElementById('cart-count');
+  el.textContent=t;el.classList.toggle('show',t>0);
+}
+
+function highlightCartButton(){
+  const button=document.querySelector('.cart-btn');
+  if(!button)return;
+  button.classList.remove('cart-pulse');
+  void button.offsetWidth;
+  button.classList.add('cart-pulse');
+  setTimeout(()=>button.classList.remove('cart-pulse'),1800);
+}
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  if(name==='carrito')renderCart();
+  window.scrollTo(0,0);
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function proceedToPayment(){
+  // Validar formulario
+  const fullname = document.getElementById('fullname').value.trim();
+  const address = document.getElementById('address').value.trim();
+  const city = document.getElementById('city').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const notes = document.getElementById('notes').value.trim();
+  const payment = document.querySelector('input[name="payment"]:checked');
+
+  if(!fullname || !address || !city || !email || !phone || !payment){
+    showToast('Por favor, completa todos los campos requeridos.');
+    return;
+  }
+
+  // Generar mensaje
+  let message = `Hola, quiero hacer un pedido.\n\nProductos:\n`;
+  cart.forEach(item => {
+    message += `- ${item.brand} ${item.name} (${item.ml}, ${item.presentacion}) x${item.qty}\n`;
+  });
+  message += `\nDatos de envío:\nNombre: ${fullname}\nDirección: ${address}\nCiudad: ${city}\nEmail: ${email}\nTeléfono: ${phone}\nObservaciones: ${notes || 'Ninguna'}\n\nMétodo de pago: ${payment.value === 'transferencia' ? 'Transferencia bancaria' : 'Pago en efectivo'}`;
+
+
+  // Codificar mensaje
+  const encodedMessage = encodeURIComponent(message);
+
+  // Abrir WhatsApp
+  const url = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+  window.open(url, '_blank');
+
+  // Opcional: mostrar toast
+  showToast('Abriendo WhatsApp con tu pedido...');
+}
+
+function renderAll(){renderCatalog();renderOfertas()}
+
+/* VARIABLES MODAL */
+let modalTamaño=null;
+let modalPrecio=null;
+let modalProductoId=null;
+let modalPresentacion=null;
+
+const presentacionesPorTamaño={
+  30:[
+    {nombre:'Presentacion Basica',imagen:'imagenes/treinta.png'},
+    {nombre:'Tipo Valentino',imagen:'imagenes/Tipovalen.png'},
+    {nombre:'Tipo Jean',imagen:'imagenes/tipojean.png'},
+    {nombre:'Tipo Louis Vuitton',imagen:'imagenes/Tipolv.png'},
+    {nombre:'Tipo Sky',imagen:'imagenes/Tiposky.png'},
+  ],
+  50:[
+    {nombre:'Tipo Aura',imagen:'imagenes/Tipoaura.png'},
+    {nombre:'Tipo Moschino',imagen:'imagenes/tipomochino.png'},
+    {nombre:'Tipo Buberry',imagen:'imagenes/tipobur.png'},
+    {nombre:'Tipo Tom',imagen:'imagenes/Tipoford.png'}
+  ],
+  60:[
+    {nombre:'Presentacion basica',imagen:'imagenes/sesenta.png'},
+    {nombre:'Tipo Bala',imagen:'imagenes/TipoBala.png'},
+    {nombre:'Tipo Imperio',imagen:'imagenes/TipoImperio.png'},
+  ],
+  90:[
+    {nombre:'Presentacion Basica',imagen:'imagenes/noventa.png'},
+  ],
+  100:[
+    {nombre:'Tipo Mandarin 100ml',imagen:'imagenes/Sky100.png'},
+    {nombre:'Tipo Versace',imagen:'imagenes/tipoversace.png'},
+    {nombre:'Tipo jarron',imagen:'imagenes/tipojarron.png'},
+    {nombre:'Tipo granada',imagen:'imagenes/tipogranada.png'}
+  ],
+
+};
+
+function renderPresentationOptions(ml){
+  const options=presentacionesPorTamaño[ml]||presentacionesPorTamaño[30];
+  modalPresentacion=options[0].nombre;
+  document.getElementById('presentationButtons').innerHTML=options.map((option,index)=>
+    `<button class="presentation-btn${index===0?' selected':''}" onclick="seleccionarPresentacion('${option.nombre}')"><img src="${option.imagen}" alt="${option.nombre}"><span>${option.nombre}</span></button>`
+  ).join('');
+  renderPresentationPreview(options[0]);
+}
+
+function renderPresentationPreview(option){
+  document.getElementById('presentationPreview').innerHTML=`<img src="${option.imagen}" alt="${option.nombre}"><p>${option.nombre}</p>`;
+}
+
+function seleccionarPresentacion(nombre){
+  modalPresentacion=nombre;
+  document.querySelectorAll('.presentation-btn').forEach(btn=>btn.classList.toggle('selected',btn.textContent.trim()===nombre));
+  const options=presentacionesPorTamaño[modalTamaño]||presentacionesPorTamaño[30];
+  const selectedOption=options.find(option=>option.nombre===nombre)||options[0];
+  renderPresentationPreview(selectedOption);
+}
+
+function abrirModal(id){
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+  
+  modalProductoId=id;
+  document.getElementById('modalBrand').textContent=p.brand;
+  document.getElementById('modalName').textContent=p.name;
+  document.getElementById('modalDesc').textContent=p.desc;
+  document.getElementById('modalImg').innerHTML=`<img src="${p.imagen}" alt="${p.name}">`;
+  
+  const tamañosDisponibles=p.tamaños.some(t=>t.ml===90)
+    ? [...p.tamaños,{ml:50},{ml:100}].sort((a,b)=>a.ml-b.ml)
+    : p.tamaños;
+  const btnHTML=tamañosDisponibles.map((t,i)=>`<button class="size-btn${i===0?' selected':''}" onclick="seleccionarTamaño(${t.ml})">${t.ml}ml</button>`).join('');
+  document.getElementById('sizeButtons').innerHTML=btnHTML;
+  
+  modalTamaño=p.tamaños[0].ml;
+  modalPrecio=preciosPorTamaño[modalTamaño];
+  renderPresentationOptions(modalTamaño);
+  document.getElementById('modalBg').classList.add('active');
+}
+
+function cerrarModal(){
+  document.getElementById('modalBg').classList.remove('active');
+}
+
+function seleccionarTamaño(ml){
+  modalTamaño=ml;
+  modalPrecio=preciosPorTamaño[ml];
+  document.querySelectorAll('.size-btn').forEach((btn,i)=>{
+    btn.classList.remove('selected');
+    if(parseInt(btn.textContent)===ml)btn.classList.add('selected');
+  });
+  renderPresentationOptions(ml);
+}
+
+function agregarDelModal(){
+  if(!modalTamaño||!modalPrecio||!modalProductoId||!modalPresentacion)return;
+  const p=products.find(x=>x.id===modalProductoId);
+  const ex=cart.find(x=>x.id===modalProductoId&&x.tamaño===modalTamaño&&x.presentacion===modalPresentacion);
+  if(ex){
+    ex.qty++;
+  }else{
+    const item={...p,qty:1,tamaño:modalTamaño,price:modalPrecio,ml:modalTamaño+'ml',presentacion:modalPresentacion};
+    cart.push(item);
+  }
+  updateCartCount();
+  highlightCartButton();
+  showToast(`${p.name} (${modalTamaño}ml) agregado al carrito`);
+  cerrarModal();
+  renderCatalog();
+}
+
+document.getElementById('modalBg').addEventListener('click',function(e){
+  if(e.target===this)cerrarModal();
+});
+
+setCatalogView('grid');
+renderAll();
+</script>
+</body>
+</html>
